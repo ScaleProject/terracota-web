@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terracota Rooftop — Reservas</title>
+  <meta name="description" content="Reserva tu mesa en Terracota Rooftop. Alta cocina, cócteles de autor y la mejor vista de Cuenca." />
+  <link rel="icon" type="image/png" href="assets/logo-trans.png" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              50: '#fefbec',
+              100: '#faf3cf',
+              200: '#f4e49b',
+              300: '#edcf5e',
+              400: '#e6ba35',
+              500: '#d4a31e',
+              600: '#b68017',
+              700: '#925d16',
+              800: '#794a1a',
+              900: '#653d1a',
+              950: '#3a1f0a',
+            },
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            body: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+
+  <!-- Alpine.js Intersect Plugin (must load before Alpine) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.x.x/dist/cdn.min.js"></script>
+  <!-- Alpine.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body class="bg-black text-white font-body antialiased" x-data="reservationApp()">
+
+  <!-- ============================================================ -->
+  <!-- NAVIGATION -->
+  <!-- ============================================================ -->
+  <nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
+       :class="scrolled ? 'bg-black/90 backdrop-blur-xl shadow-2xl shadow-black/30 border-b border-white/5' : 'bg-transparent'"
+       @scroll.window="scrolled = window.scrollY > 50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <a href="#" @click.prevent="currentView = 'landing'; scrollToTop()" class="flex items-center group">
+          <img src="assets/logo-trans.png" alt="Terracota Rooftop" class="h-9 sm:h-11 w-auto group-hover:opacity-80 transition-opacity" />
+        </a>
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#about" class="text-neutral-400 hover:text-gold-400 transition-colors text-sm font-medium tracking-wide">Nosotros</a>
+          <a href="#experience" class="text-neutral-400 hover:text-gold-400 transition-colors text-sm font-medium tracking-wide">Experiencia</a>
+          <a href="#menu-section" class="text-neutral-400 hover:text-gold-400 transition-colors text-sm font-medium tracking-wide">Carta</a>
+          <a href="#gallery" class="text-neutral-400 hover:text-gold-400 transition-colors text-sm font-medium tracking-wide">Galeria</a>
+          <a href="#contact" class="text-neutral-400 hover:text-gold-400 transition-colors text-sm font-medium tracking-wide">Contacto</a>
+          <button @click="currentView = 'reservation'; scrollToTop()"
+                  class="bg-gold-500 hover:bg-gold-400 text-white px-6 py-2.5 rounded-full text-sm font-semibold tracking-wide transition-all duration-300 hover:shadow-lg hover:shadow-gold-500/20 active:scale-95">
+            Reservar
+          </button>
+        </div>
+        <button @click="mobileMenu = !mobileMenu" class="md:hidden text-neutral-300 hover:text-white p-2">
+          <svg x-show="!mobileMenu" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg x-show="mobileMenu" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile Menu -->
+    <div x-show="mobileMenu" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 -translate-y-4" class="md:hidden bg-black/98 backdrop-blur-xl border-t border-white/5">
+      <div class="px-6 py-6 space-y-4">
+        <a href="#about" @click="mobileMenu = false" class="block text-neutral-300 hover:text-gold-400 transition-colors font-medium">Nosotros</a>
+        <a href="#experience" @click="mobileMenu = false" class="block text-neutral-300 hover:text-gold-400 transition-colors font-medium">Experiencia</a>
+        <a href="#menu-section" @click="mobileMenu = false" class="block text-neutral-300 hover:text-gold-400 transition-colors font-medium">Carta</a>
+        <a href="#gallery" @click="mobileMenu = false" class="block text-neutral-300 hover:text-gold-400 transition-colors font-medium">Galeria</a>
+        <a href="#contact" @click="mobileMenu = false" class="block text-neutral-300 hover:text-gold-400 transition-colors font-medium">Contacto</a>
+        <button @click="currentView = 'reservation'; mobileMenu = false; scrollToTop()"
+                class="w-full bg-gold-500 hover:bg-gold-400 text-white px-6 py-3 rounded-full text-sm font-semibold tracking-wide transition-all mt-2">
+          Reservar Mesa
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- FLOATING MOBILE RESERVATION BUTTON -->
+  <div x-show="currentView === 'landing' && scrolled"
+       x-transition:enter="transition ease-out duration-300"
+       x-transition:enter-start="opacity-0 translate-y-4"
+       x-transition:enter-end="opacity-100 translate-y-0"
+       class="fixed bottom-6 right-6 z-40 md:hidden">
+    <button @click="currentView = 'reservation'; scrollToTop()"
+            class="bg-gold-500 hover:bg-gold-400 text-white rounded-full px-6 py-3.5 shadow-2xl shadow-gold-900/50 font-semibold text-sm flex items-center gap-2 active:scale-95 transition-all">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+      Reservar
+    </button>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- VIEW: LANDING -->
+  <!-- ============================================================ -->
+  <main x-show="currentView === 'landing'" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+
+    <!-- ====== HERO ====== -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+      <div class="absolute inset-0">
+        <img src="assets/hero.jpg" alt="" class="w-full h-full object-cover object-center" />
+      </div>
+      <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-black/40 to-black/40"></div>
+      <!-- Ambient gold glow -->
+      <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gold-400/10 rounded-full blur-[150px] pointer-events-none"></div>
+      <!-- Particles -->
+      <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="particle particle-1"></div>
+        <div class="particle particle-2"></div>
+        <div class="particle particle-3"></div>
+        <div class="particle particle-4"></div>
+        <div class="particle particle-5"></div>
+        <div class="particle particle-6"></div>
+      </div>
+
+      <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+        <div class="mb-8 animate-fade-in-up">
+          <img src="assets/logo-trans.png" alt="Terracota Rooftop" class="h-32 sm:h-40 md:h-48 w-auto mx-auto" />
+        </div>
+        <div class="flex items-center justify-center gap-4 mb-6 animate-fade-in-up animation-delay-100">
+          <div class="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-gold-400/50"></div>
+          <p class="text-gold-300/80 tracking-[0.2em] sm:tracking-[0.3em] uppercase text-[10px] sm:text-xs font-medium">
+            Est. 2023 &middot; Cuenca, Ecuador
+          </p>
+          <div class="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-gold-400/50"></div>
+        </div>
+        <p class="text-neutral-400 text-xl sm:text-2xl md:text-3xl font-display italic font-light max-w-2xl mx-auto mb-12 animate-fade-in-up animation-delay-200 leading-relaxed">
+          Donde la alta cocina se encuentra con el cielo
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up animation-delay-300">
+          <button @click="currentView = 'reservation'; scrollToTop()"
+                  class="group bg-gold-500 hover:bg-gold-400 text-white px-10 py-4 rounded-full text-base font-semibold tracking-wide uppercase transition-all duration-300 hover:shadow-2xl hover:shadow-gold-500/25 active:scale-95 flex items-center gap-3">
+            <span>Reservar Mesa</span>
+            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </button>
+          <a href="#menu-section"
+             class="text-neutral-400 hover:text-white px-8 py-4 rounded-full text-base font-medium tracking-wide transition-all duration-300 border border-neutral-800 hover:border-neutral-500 hover:bg-white/5">
+            Explorar Carta
+          </a>
+        </div>
+      </div>
+
+      <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
+        <span class="text-neutral-700 text-[10px] tracking-[0.3em] uppercase">Descubre</span>
+        <svg class="w-4 h-4 text-neutral-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- ====== SOBRE NOSOTROS ====== -->
+    <section id="about" class="py-24 sm:py-32 px-4">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid md:grid-cols-2 gap-12 lg:gap-20 items-center">
+          <div x-intersect.once="$el.classList.add('reveal-visible')" class="reveal">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="h-px w-8 bg-gold-500"></div>
+              <p class="text-gold-400 font-medium tracking-[0.2em] uppercase text-xs">Nuestra Esencia</p>
+            </div>
+            <h2 class="font-display text-4xl sm:text-5xl font-bold mb-6 leading-tight">
+              Un lugar donde cada <span class="text-gold-400 italic">momento</span> importa
+            </h2>
+            <p class="text-neutral-400 text-lg leading-relaxed mb-6">
+              Terracota Rooftop nace de la pasion por crear experiencias memorables en las alturas de Cuenca.
+              Cada plato es una obra de arte, cada coctel una historia, y cada atardecer
+              desde nuestra terraza un espectaculo irrepetible.
+            </p>
+            <p class="text-neutral-500 leading-relaxed mb-10">
+              Nuestro chef combina tecnicas contemporaneas con ingredientes locales
+              de la mas alta calidad, creando una propuesta gastronomica que sorprende
+              y enamora en cada visita. Te invitamos a vivir Terracota.
+            </p>
+            <div class="grid grid-cols-3 gap-6">
+              <div class="text-center sm:text-left">
+                <p class="text-gold-400 font-display text-3xl sm:text-4xl font-bold">50+</p>
+                <p class="text-neutral-500 text-xs sm:text-sm mt-1">Platos en carta</p>
+              </div>
+              <div class="text-center sm:text-left">
+                <p class="text-gold-400 font-display text-3xl sm:text-4xl font-bold">4.8</p>
+                <p class="text-neutral-500 text-xs sm:text-sm mt-1">Rating Google</p>
+              </div>
+              <div class="text-center sm:text-left">
+                <p class="text-gold-400 font-display text-3xl sm:text-4xl font-bold">5to</p>
+                <p class="text-neutral-500 text-xs sm:text-sm mt-1">Piso, la cima</p>
+              </div>
+            </div>
+          </div>
+          <div x-intersect.once="$el.classList.add('reveal-visible')" class="reveal reveal-delay-200">
+            <div class="relative">
+              <div class="aspect-[4/5] rounded-3xl overflow-hidden border border-gold-400/10 shadow-2xl shadow-gold-400/5">
+                <img src="assets/banner-terraza.jpg" alt="Interior de Terracota Rooftop" class="w-full h-full object-cover" />
+              </div>
+              <div class="absolute -bottom-4 -right-4 w-32 h-32 border border-gold-500/20 rounded-3xl -z-10"></div>
+              <div class="absolute -top-4 -left-4 w-20 h-20 border border-gold-500/10 rounded-2xl -z-10"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== LA EXPERIENCIA ====== -->
+    <section id="experience" class="py-24 px-4 relative overflow-hidden">
+      <div class="absolute inset-0 bg-neutral-950/50"></div>
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/20 to-transparent"></div>
+      <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/20 to-transparent"></div>
+      <div class="relative max-w-6xl mx-auto">
+        <div class="text-center mb-16" x-intersect.once="$el.classList.add('reveal-visible')">
+          <div class="flex items-center justify-center gap-3 mb-4 reveal">
+            <div class="h-px w-8 bg-gold-500"></div>
+            <p class="text-gold-400 font-medium tracking-[0.2em] uppercase text-xs">La Experiencia</p>
+            <div class="h-px w-8 bg-gold-500"></div>
+          </div>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold reveal">
+            Por que elegir <span class="text-gold-400 italic">Terracota</span>
+          </h2>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Card 1 -->
+          <div x-intersect.once="$el.classList.add('reveal-visible')" class="reveal group p-7 rounded-2xl bg-black/70 border border-white/5 hover:border-gold-500/30 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl hover:shadow-gold-500/5">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-500/20 to-gold-500/5 flex items-center justify-center mb-5 group-hover:from-gold-500/30 transition-all">
+              <svg class="w-7 h-7 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="font-display text-lg font-semibold mb-2">Vista Panoramica</h3>
+            <p class="text-neutral-500 text-sm leading-relaxed">La mejor vista de Cuenca desde nuestra terraza en el 5to piso. Atardeceres y noches estrelladas.</p>
+          </div>
+          <!-- Card 2 -->
+          <div x-intersect.once="$el.classList.add('reveal-visible')" class="reveal reveal-delay-100 group p-7 rounded-2xl bg-black/70 border border-white/5 hover:border-gold-500/30 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl hover:shadow-gold-500/5">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-500/20 to-gold-500/5 flex items-center justify-center mb-5 group-hover:from-gold-500/30 transition-all">
+              <svg class="w-7 h-7 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 18a3.75 3.75 0 00.495-7.467 5.99 5.99 0 00-1.925 3.546 5.974 5.974 0 01-2.133-1A3.75 3.75 0 0012 18z" />
+              </svg>
+            </div>
+            <h3 class="font-display text-lg font-semibold mb-2">Cocina de Autor</h3>
+            <p class="text-neutral-500 text-sm leading-relaxed">Tecnicas contemporaneas con ingredientes locales de primera. Cada plato cuenta una historia.</p>
+          </div>
+          <!-- Card 3 -->
+          <div x-intersect.once="$el.classList.add('reveal-visible')" class="reveal reveal-delay-200 group p-7 rounded-2xl bg-black/70 border border-white/5 hover:border-gold-500/30 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl hover:shadow-gold-500/5">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-500/20 to-gold-500/5 flex items-center justify-center mb-5 group-hover:from-gold-500/30 transition-all">
+              <svg class="w-7 h-7 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+              </svg>
+            </div>
+            <h3 class="font-display text-lg font-semibold mb-2">Cocteleria Artesanal</h3>
+            <p class="text-neutral-500 text-sm leading-relaxed">Cocteles de autor creados por nuestro mixologo con ingredientes frescos y licores premium.</p>
+          </div>
+          <!-- Card 4 -->
+          <div x-intersect.once="$el.classList.add('reveal-visible')" class="reveal reveal-delay-300 group p-7 rounded-2xl bg-black/70 border border-white/5 hover:border-gold-500/30 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl hover:shadow-gold-500/5">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-500/20 to-gold-500/5 flex items-center justify-center mb-5 group-hover:from-gold-500/30 transition-all">
+              <svg class="w-7 h-7 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
+              </svg>
+            </div>
+            <h3 class="font-display text-lg font-semibold mb-2">Ambiente Unico</h3>
+            <p class="text-neutral-500 text-sm leading-relaxed">Musica en vivo, iluminacion de autor y un ambiente que combina elegancia con calidez cuencana.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== NUESTRA CARTA ====== -->
+    <section id="menu-section" class="py-24 sm:py-32 px-4">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16" x-intersect.once="$el.classList.add('reveal-visible')">
+          <div class="flex items-center justify-center gap-3 mb-4 reveal">
+            <div class="h-px w-8 bg-gold-500"></div>
+            <p class="text-gold-400 font-medium tracking-[0.2em] uppercase text-xs">Nuestra Carta</p>
+            <div class="h-px w-8 bg-gold-500"></div>
+          </div>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold mb-4 reveal">
+            Descubre nuestros <span class="text-gold-400 italic">sabores</span>
+          </h2>
+          <p class="text-neutral-500 text-lg max-w-2xl mx-auto reveal">Una seleccion de platos que fusionan lo mejor de la gastronomia ecuatoriana con tecnicas internacionales.</p>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-12" x-intersect.once="$el.classList.add('reveal-visible')">
+          <template x-for="cat in menuCategories" :key="cat">
+            <button @click="activeMenuCategory = cat"
+                    :class="activeMenuCategory === cat ? 'bg-gold-500 text-white shadow-lg shadow-gold-500/20' : 'bg-neutral-950 text-neutral-400 hover:bg-neutral-900 hover:text-neutral-300'"
+                    class="px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 border border-transparent"
+                    :class="activeMenuCategory === cat ? 'border-gold-500' : 'border-neutral-900'"
+                    x-text="cat">
+            </button>
+          </template>
+        </div>
+
+        <!-- Menu Items Grid -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <template x-for="item in filteredMenuItems" :key="item.name">
+            <div class="group p-5 rounded-xl bg-neutral-950/50 border border-neutral-900/50 hover:border-gold-500/20 transition-all duration-300 hover:bg-neutral-950/80">
+              <div class="flex justify-between items-start mb-2">
+                <h4 class="font-display text-base font-semibold group-hover:text-gold-400 transition-colors pr-4" x-text="item.name"></h4>
+                <span class="text-gold-400 font-bold whitespace-nowrap text-lg" x-text="'$' + item.price.toFixed(2)"></span>
+              </div>
+              <p class="text-neutral-500 text-sm leading-relaxed" x-text="item.description"></p>
+              <div x-show="item.tag" class="mt-3">
+                <span class="inline-block bg-gold-500/10 text-gold-400 text-[11px] px-3 py-1 rounded-full font-medium border border-gold-500/20" x-text="item.tag"></span>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- Ver carta completa CTA -->
+        <div class="text-center mt-12" x-intersect.once="$el.classList.add('reveal-visible')">
+          <div class="reveal inline-flex flex-col sm:flex-row gap-3">
+            <a href="https://drive.google.com/file/d/17651QM3OEK-MyDBggBe075v2hRhQHtfr/view" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-2 text-gold-400 hover:text-gold-300 font-medium transition-colors border border-gold-500/20 hover:border-gold-500/40 px-6 py-3 rounded-full text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+              </svg>
+              Menu Completo
+            </a>
+            <a href="https://drive.google.com/file/d/1C-N6JzlBPhni97n1tjamR2_fH27w20Bx/view" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-2 text-neutral-400 hover:text-gold-400 font-medium transition-colors border border-neutral-900 hover:border-gold-500/30 px-6 py-3 rounded-full text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+              </svg>
+              Cocteles &amp; Licores
+            </a>
+            <a href="https://drive.google.com/file/d/1ghuKuLmGA6XTfg80WEOWoj_Fleu0UtMA/view" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-2 text-neutral-400 hover:text-gold-400 font-medium transition-colors border border-neutral-900 hover:border-gold-500/30 px-6 py-3 rounded-full text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+              </svg>
+              Carta de Vinos
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== GALERIA ====== -->
+    <section id="gallery" class="py-24 px-4 relative overflow-hidden">
+      <div class="absolute inset-0 bg-neutral-950/30"></div>
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-neutral-900 to-transparent"></div>
+      <div class="relative max-w-6xl mx-auto">
+        <div class="text-center mb-16" x-intersect.once="$el.classList.add('reveal-visible')">
+          <div class="flex items-center justify-center gap-3 mb-4 reveal">
+            <div class="h-px w-8 bg-gold-500"></div>
+            <p class="text-gold-400 font-medium tracking-[0.2em] uppercase text-xs">Galeria</p>
+            <div class="h-px w-8 bg-gold-500"></div>
+          </div>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold reveal">
+            Vive el <span class="text-gold-400 italic">ambiente</span>
+          </h2>
+        </div>
+
+        <div class="gallery-grid" x-intersect.once="$el.classList.add('reveal-visible')">
+          <div class="reveal gallery-item gallery-tall rounded-2xl overflow-hidden group relative">
+            <img src="assets/banner-noche.jpg" alt="Entrada Terracota" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div class="absolute bottom-0 left-0 right-0 p-6 translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
+              <p class="font-display text-lg font-semibold">La Entrada</p>
+              <p class="text-gold-300/80 text-sm">Bienvenido a Terracota</p>
+            </div>
+          </div>
+          <div class="reveal reveal-delay-100 gallery-item rounded-2xl overflow-hidden group relative">
+            <img src="assets/banner-food.jpg" alt="Bar Terracota" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div class="absolute bottom-0 left-0 right-0 p-5 translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
+              <p class="font-display font-semibold">La Barra</p>
+              <p class="text-gold-300/80 text-xs">Cocteleria premium</p>
+            </div>
+          </div>
+          <div class="reveal reveal-delay-200 gallery-item rounded-2xl overflow-hidden group relative">
+            <img src="assets/banner-vista.jpg" alt="Lounge Terracota" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div class="absolute bottom-0 left-0 right-0 p-5 translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
+              <p class="font-display font-semibold">El Lounge</p>
+              <p class="text-gold-300/80 text-xs">Vinoteca y descanso</p>
+            </div>
+          </div>
+          <div class="reveal reveal-delay-100 gallery-item rounded-2xl overflow-hidden group relative">
+            <img src="assets/vista-tripadvisor.jpg" alt="Noche en Terracota" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div class="absolute bottom-0 left-0 right-0 p-5 translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
+              <p class="font-display font-semibold">Noches Vivas</p>
+              <p class="text-gold-300/80 text-xs">La mejor vista de Cuenca</p>
+            </div>
+          </div>
+          <div class="reveal reveal-delay-200 gallery-item gallery-tall rounded-2xl overflow-hidden group relative">
+            <img src="assets/coctel-1.jpg" alt="Ambiente Terracota" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div class="absolute bottom-0 left-0 right-0 p-6 translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
+              <p class="font-display text-lg font-semibold">El Ambiente</p>
+              <p class="text-gold-300/80 text-sm">Elegancia tropical</p>
+            </div>
+          </div>
+          <div class="reveal reveal-delay-300 gallery-item rounded-2xl overflow-hidden group relative">
+            <img src="assets/banner-ambiente.jpg" alt="Barra detalle" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div class="absolute bottom-0 left-0 right-0 p-5 translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
+              <p class="font-display font-semibold">Mixologia</p>
+              <p class="text-gold-300/80 text-xs">Arte en cada copa</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== POR QUE RESERVAR ====== -->
+    <section class="py-20 px-4">
+      <div class="max-w-4xl mx-auto" x-intersect.once="$el.classList.add('reveal-visible')">
+        <div class="reveal text-center mb-12">
+          <h3 class="font-display text-2xl sm:text-3xl font-bold mb-2">Reserva en <span class="text-gold-400">30 segundos</span></h3>
+          <p class="text-neutral-500">Sin llamadas, sin esperas. Confirmacion instantanea.</p>
+        </div>
+        <div class="reveal reveal-delay-100 grid sm:grid-cols-3 gap-8">
+          <div class="text-center">
+            <div class="w-16 h-16 rounded-2xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h4 class="font-semibold mb-1">Instantaneo</h4>
+            <p class="text-neutral-500 text-sm">Confirmacion al momento. Sin esperar llamadas.</p>
+          </div>
+          <div class="text-center">
+            <div class="w-16 h-16 rounded-2xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+              </svg>
+            </div>
+            <h4 class="font-semibold mb-1">Sin Cargos</h4>
+            <p class="text-neutral-500 text-sm">Reservar es completamente gratis. Sin sorpresas.</p>
+          </div>
+          <div class="text-center">
+            <div class="w-16 h-16 rounded-2xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+              </svg>
+            </div>
+            <h4 class="font-semibold mb-1">Notificacion</h4>
+            <p class="text-neutral-500 text-sm">Recibe los detalles de tu reserva al instante.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== TESTIMONIOS ====== -->
+    <section class="py-24 px-4 relative overflow-hidden">
+      <div class="absolute inset-0 bg-neutral-950/30"></div>
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-neutral-900 to-transparent"></div>
+      <div class="relative max-w-6xl mx-auto">
+        <div class="text-center mb-16" x-intersect.once="$el.classList.add('reveal-visible')">
+          <div class="flex items-center justify-center gap-3 mb-4 reveal">
+            <div class="h-px w-8 bg-gold-500"></div>
+            <p class="text-gold-400 font-medium tracking-[0.2em] uppercase text-xs">Testimonios</p>
+            <div class="h-px w-8 bg-gold-500"></div>
+          </div>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold reveal">
+            Lo que dicen nuestros <span class="text-gold-400 italic">invitados</span>
+          </h2>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-6">
+          <div x-intersect.once="$el.classList.add('reveal-visible')" class="reveal p-7 rounded-2xl bg-black/70 border border-white/5">
+            <div class="flex gap-1 mb-4">
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            </div>
+            <p class="text-neutral-300 text-sm leading-relaxed mb-5 font-light italic">"La vista desde la terraza es espectacular. Los cocteles son increibles y la atencion del equipo es de primera clase. Volveremos sin duda."</p>
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-gold-500/20 flex items-center justify-center text-gold-400 font-semibold text-sm">MG</div>
+              <div>
+                <p class="text-sm font-medium">Maria G.</p>
+                <p class="text-neutral-500 text-xs">Google Reviews</p>
+              </div>
+            </div>
+          </div>
+          <div x-intersect.once="$el.classList.add('reveal-visible')" class="reveal reveal-delay-100 p-7 rounded-2xl bg-black/70 border border-white/5">
+            <div class="flex gap-1 mb-4">
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            </div>
+            <p class="text-neutral-300 text-sm leading-relaxed mb-5 font-light italic">"El mejor lugar para una cena romantica en Cuenca. El ribeye estaba perfecto y la carta de vinos es excelente. El servicio, impecable."</p>
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-gold-500/20 flex items-center justify-center text-gold-400 font-semibold text-sm">CP</div>
+              <div>
+                <p class="text-sm font-medium">Carlos P.</p>
+                <p class="text-neutral-500 text-xs">Google Reviews</p>
+              </div>
+            </div>
+          </div>
+          <div x-intersect.once="$el.classList.add('reveal-visible')" class="reveal reveal-delay-200 p-7 rounded-2xl bg-black/70 border border-white/5">
+            <div class="flex gap-1 mb-4">
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            </div>
+            <p class="text-neutral-300 text-sm leading-relaxed mb-5 font-light italic">"Celebramos nuestro aniversario aqui y fue magico. La reserva online fue super facil y el equipo nos tenia todo preparado. 100% recomendado."</p>
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-gold-500/20 flex items-center justify-center text-gold-400 font-semibold text-sm">AL</div>
+              <div>
+                <p class="text-sm font-medium">Andrea &amp; Luis</p>
+                <p class="text-neutral-500 text-xs">Google Reviews</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== CTA RESERVA ====== -->
+    <section class="py-24 px-4">
+      <div class="max-w-4xl mx-auto" x-intersect.once="$el.classList.add('reveal-visible')">
+        <div class="reveal relative p-12 sm:p-16 rounded-3xl overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-br from-gold-600 via-gold-700 to-gold-900"></div>
+          <div class="absolute inset-0 opacity-20" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC4xIi8+PC9zdmc+');"></div>
+          <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl"></div>
+          <div class="relative z-10 text-center">
+            <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-white leading-tight">
+              Tu mesa te espera<br><span class="italic font-medium opacity-90">en las alturas</span>
+            </h2>
+            <p class="text-white/70 text-lg mb-10 max-w-xl mx-auto">
+              Reserva ahora y vive una noche inolvidable. Espacios limitados, momentos ilimitados.
+            </p>
+            <button @click="currentView = 'reservation'; scrollToTop()"
+                    class="bg-white text-gold-700 px-10 py-4 rounded-full text-base font-bold tracking-wide uppercase transition-all duration-300 hover:shadow-2xl hover:bg-white/95 active:scale-95 hover:scale-105">
+              Reservar Ahora
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== CONTACTO ====== -->
+    <section id="contact" class="py-24 px-4 relative">
+      <div class="absolute inset-0 bg-neutral-950/30"></div>
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-neutral-900 to-transparent"></div>
+      <div class="relative max-w-6xl mx-auto">
+        <div class="text-center mb-16" x-intersect.once="$el.classList.add('reveal-visible')">
+          <div class="flex items-center justify-center gap-3 mb-4 reveal">
+            <div class="h-px w-8 bg-gold-500"></div>
+            <p class="text-gold-400 font-medium tracking-[0.2em] uppercase text-xs">Encuentranos</p>
+            <div class="h-px w-8 bg-gold-500"></div>
+          </div>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold reveal">Contacto</h2>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-4xl mx-auto" x-intersect.once="$el.classList.add('reveal-visible')">
+          <div class="reveal text-center p-6 rounded-2xl bg-black/50 border border-neutral-900/50">
+            <div class="w-12 h-12 rounded-xl bg-gold-500/10 flex items-center justify-center mx-auto mb-4">
+              <svg class="w-6 h-6 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+              </svg>
+            </div>
+            <h3 class="font-semibold mb-1 text-sm">Ubicacion</h3>
+            <p class="text-neutral-500 text-xs leading-relaxed" x-text="config.address || 'Direccion del restaurante'"></p>
+          </div>
+          <div class="reveal reveal-delay-100 text-center p-6 rounded-2xl bg-black/50 border border-neutral-900/50">
+            <div class="w-12 h-12 rounded-xl bg-gold-500/10 flex items-center justify-center mx-auto mb-4">
+              <svg class="w-6 h-6 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="font-semibold mb-1 text-sm">Horario</h3>
+            <p class="text-neutral-500 text-xs leading-relaxed" x-text="config.hours || 'Horario de atencion'"></p>
+          </div>
+          <div class="reveal reveal-delay-200 text-center p-6 rounded-2xl bg-black/50 border border-neutral-900/50">
+            <div class="w-12 h-12 rounded-xl bg-gold-500/10 flex items-center justify-center mx-auto mb-4">
+              <svg class="w-6 h-6 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+              </svg>
+            </div>
+            <h3 class="font-semibold mb-1 text-sm">Telefono</h3>
+            <p class="text-neutral-500 text-xs" x-text="config.phone || 'Numero de contacto'"></p>
+          </div>
+          <div class="reveal reveal-delay-300 text-center p-6 rounded-2xl bg-black/50 border border-neutral-900/50">
+            <div class="w-12 h-12 rounded-xl bg-gold-500/10 flex items-center justify-center mx-auto mb-4">
+              <svg class="w-6 h-6 text-gold-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </div>
+            <h3 class="font-semibold mb-1 text-sm">Instagram</h3>
+            <a href="https://www.instagram.com/terracota_rooftop.cue/" target="_blank" rel="noopener"
+               class="text-gold-400 hover:text-gold-300 text-xs transition-colors">
+              @terracota_rooftop.cue
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================ -->
+  <!-- VIEW: RESERVATION FORM -->
+  <!-- ============================================================ -->
+  <main x-show="currentView === 'reservation'"
+        x-transition:enter="transition ease-out duration-500"
+        x-transition:enter-start="opacity-0 translate-y-8"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        class="min-h-screen pt-24 sm:pt-32 pb-16 px-4">
+    <div class="max-w-2xl mx-auto">
+      <!-- Back Button -->
+      <button @click="currentView = 'landing'; resetForm()"
+              class="flex items-center gap-2 text-neutral-500 hover:text-gold-400 transition-colors mb-8 group">
+        <svg class="w-5 h-5 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        <span class="text-sm font-medium">Volver al inicio</span>
+      </button>
+
+      <!-- Header -->
+      <div class="mb-10">
+        <h1 class="font-display text-4xl sm:text-5xl font-bold mb-3">
+          Reserva tu <span class="text-gold-400 italic">mesa</span>
+        </h1>
+        <p class="text-neutral-500 text-lg">Completa los datos y te confirmaremos tu reserva al instante.</p>
+      </div>
+
+      <!-- Progress Steps -->
+      <div class="flex items-center justify-between mb-12 max-w-md">
+        <template x-for="(stepLabel, index) in ['Fecha', 'Detalles', 'Confirmar']" :key="index">
+          <div class="flex items-center" :class="index < 2 ? 'flex-1' : ''">
+            <div class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-300"
+                   :class="step > index + 1 ? 'bg-gold-500 text-white' : step === index + 1 ? 'bg-gold-500 text-white ring-4 ring-gold-500/20' : 'bg-neutral-900 text-neutral-500'">
+                <svg x-show="step > index + 1" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                <span x-show="step <= index + 1" x-text="index + 1"></span>
+              </div>
+              <span class="text-xs mt-2 font-medium" :class="step >= index + 1 ? 'text-gold-400' : 'text-neutral-700'" x-text="stepLabel"></span>
+            </div>
+            <div x-show="index < 2" class="flex-1 h-px mx-3 mt-[-1rem]" :class="step > index + 1 ? 'bg-gold-500' : 'bg-neutral-900'"></div>
+          </div>
+        </template>
+      </div>
+
+      <!-- STEP 1: Date & Time -->
+      <div x-show="step === 1"
+           x-transition:enter="transition ease-out duration-300"
+           x-transition:enter-start="opacity-0 translate-x-8"
+           x-transition:enter-end="opacity-100 translate-x-0">
+        <div class="space-y-6">
+          <div>
+            <label class="block text-sm font-medium text-neutral-400 mb-2">Fecha de la reserva</label>
+            <input type="date" x-model="form.fecha" :min="minDate" @change="fetchAvailability()"
+                   class="w-full bg-neutral-950 border border-neutral-900 rounded-xl px-4 py-3.5 text-white focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none transition-all text-lg" />
+          </div>
+          <div x-show="form.fecha">
+            <label class="block text-sm font-medium text-neutral-400 mb-3">Horario disponible</label>
+            <div x-show="loadingSlots" class="flex items-center justify-center py-12">
+              <div class="flex items-center gap-3 text-neutral-500">
+                <svg class="animate-spin w-5 h-5 text-gold-400" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                </svg>
+                <span>Consultando disponibilidad...</span>
+              </div>
+            </div>
+            <div x-show="!loadingSlots && slots.length > 0" class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+              <template x-for="slot in slots" :key="slot.hora">
+                <button @click="slot.disponible && (form.hora = slot.hora)"
+                        :disabled="!slot.disponible"
+                        :class="form.hora === slot.hora
+                          ? 'bg-gold-500 border-gold-500 text-white shadow-lg shadow-gold-500/20'
+                          : slot.disponible
+                            ? 'bg-neutral-950 border-neutral-900 text-white hover:border-gold-500/50 hover:bg-neutral-900'
+                            : 'bg-black border-neutral-950 text-neutral-800 cursor-not-allowed line-through'"
+                        class="border rounded-xl px-4 py-3 text-center transition-all text-sm font-medium">
+                  <span x-text="slot.hora"></span>
+                  <span x-show="slot.disponible && slot.capacidad_restante <= 8"
+                        class="block text-[10px] mt-0.5 opacity-70"
+                        x-text="slot.capacidad_restante + ' lugares'"></span>
+                </button>
+              </template>
+            </div>
+            <div x-show="!loadingSlots && slots.length === 0 && form.fecha" class="text-center py-12 text-neutral-500">
+              <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <p>No hay disponibilidad para esta fecha.</p>
+              <p class="text-sm mt-1">Intenta con otro dia.</p>
+            </div>
+          </div>
+          <div x-show="form.hora">
+            <label class="block text-sm font-medium text-neutral-400 mb-3">Numero de personas</label>
+            <div class="flex items-center gap-4">
+              <button @click="form.numPersonas = Math.max(1, form.numPersonas - 1)"
+                      class="w-12 h-12 rounded-xl bg-neutral-950 border border-neutral-900 flex items-center justify-center text-white hover:border-gold-500/50 transition-all active:scale-95">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
+                </svg>
+              </button>
+              <div class="flex-1 text-center">
+                <span class="text-4xl font-display font-bold text-gold-400" x-text="form.numPersonas"></span>
+                <p class="text-neutral-500 text-xs mt-1" x-text="form.numPersonas === 1 ? 'persona' : 'personas'"></p>
+              </div>
+              <button @click="form.numPersonas = Math.min(20, form.numPersonas + 1)"
+                      class="w-12 h-12 rounded-xl bg-neutral-950 border border-neutral-900 flex items-center justify-center text-white hover:border-gold-500/50 transition-all active:scale-95">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button x-show="form.fecha && form.hora && form.numPersonas"
+                  @click="step = 2"
+                  x-transition
+                  class="w-full bg-gold-500 hover:bg-gold-400 text-white py-4 rounded-xl text-base font-semibold tracking-wide transition-all hover:shadow-lg hover:shadow-gold-500/20 active:scale-[0.98] mt-4">
+            Continuar
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Personal Details -->
+      <div x-show="step === 2"
+           x-transition:enter="transition ease-out duration-300"
+           x-transition:enter-start="opacity-0 translate-x-8"
+           x-transition:enter-end="opacity-100 translate-x-0">
+        <div class="space-y-5">
+          <div class="bg-gold-500/10 border border-gold-500/20 rounded-xl p-5 mb-8">
+            <div class="flex items-center gap-4 text-sm flex-wrap">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="text-neutral-300" x-text="formatDate(form.fecha)"></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="text-neutral-300" x-text="form.hora"></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span class="text-neutral-300" x-text="form.numPersonas + (form.numPersonas === 1 ? ' persona' : ' personas')"></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-neutral-400 mb-2">Nombre completo *</label>
+            <input type="text" x-model="form.nombre" placeholder="Tu nombre"
+                   class="w-full bg-neutral-950 border border-neutral-900 rounded-xl px-4 py-3.5 text-white placeholder-neutral-700 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none transition-all" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-neutral-400 mb-2">Telefono *</label>
+            <input type="tel" x-model="form.telefono" placeholder="+593 999 999 999"
+                   class="w-full bg-neutral-950 border border-neutral-900 rounded-xl px-4 py-3.5 text-white placeholder-neutral-700 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none transition-all" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-neutral-400 mb-2">Email <span class="text-neutral-700">(opcional)</span></label>
+            <input type="email" x-model="form.email" placeholder="tu@email.com"
+                   class="w-full bg-neutral-950 border border-neutral-900 rounded-xl px-4 py-3.5 text-white placeholder-neutral-700 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none transition-all" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-neutral-400 mb-2">Alergias o restricciones <span class="text-neutral-700">(opcional)</span></label>
+            <input type="text" x-model="form.alergias" placeholder="Ej: Sin gluten, alergia a mariscos..."
+                   class="w-full bg-neutral-950 border border-neutral-900 rounded-xl px-4 py-3.5 text-white placeholder-neutral-700 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none transition-all" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-neutral-400 mb-2">Notas especiales <span class="text-neutral-700">(opcional)</span></label>
+            <textarea x-model="form.notas" rows="2" placeholder="Ej: Celebracion de cumpleanos, mesa con vista..."
+                      class="w-full bg-neutral-950 border border-neutral-900 rounded-xl px-4 py-3.5 text-white placeholder-neutral-700 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none transition-all resize-none"></textarea>
+          </div>
+          <div class="flex gap-3 pt-4">
+            <button @click="step = 1"
+                    class="flex-1 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 py-4 rounded-xl text-base font-medium transition-all">
+              Atras
+            </button>
+            <button @click="submitReservation()"
+                    :disabled="!form.nombre || !form.telefono || submitting"
+                    :class="(!form.nombre || !form.telefono) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gold-400 hover:shadow-lg hover:shadow-gold-500/20 active:scale-[0.98]'"
+                    class="flex-[2] bg-gold-500 text-white py-4 rounded-xl text-base font-semibold tracking-wide transition-all flex items-center justify-center gap-2">
+              <svg x-show="submitting" class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+              </svg>
+              <span x-text="submitting ? 'Confirmando...' : 'Confirmar Reserva'"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Confirmation -->
+      <div x-show="step === 3"
+           x-transition:enter="transition ease-out duration-500"
+           x-transition:enter-start="opacity-0 scale-95"
+           x-transition:enter-end="opacity-100 scale-100">
+        <div class="text-center py-8">
+          <div class="w-20 h-20 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-6 animate-scale-in">
+            <svg class="w-10 h-10 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold mb-3">Reserva Confirmada</h2>
+          <p class="text-neutral-500 text-lg mb-8">Te esperamos en Terracota Rooftop</p>
+          <div class="bg-neutral-950/80 border border-neutral-900 rounded-2xl p-8 text-left max-w-md mx-auto mb-8">
+            <div class="flex items-center gap-3 mb-6 pb-6 border-b border-neutral-900">
+              <div class="w-12 h-12 rounded-full bg-gold-500/10 flex items-center justify-center">
+                <svg class="w-6 h-6 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-xs text-gold-400 font-medium tracking-wide uppercase">Codigo de reserva</p>
+                <p class="text-white font-mono text-lg font-bold" x-text="confirmation.id_reserva"></p>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <div class="flex justify-between"><span class="text-neutral-500">Nombre</span><span class="text-white font-medium" x-text="form.nombre"></span></div>
+              <div class="flex justify-between"><span class="text-neutral-500">Fecha</span><span class="text-white font-medium" x-text="formatDate(form.fecha)"></span></div>
+              <div class="flex justify-between"><span class="text-neutral-500">Hora</span><span class="text-white font-medium" x-text="form.hora"></span></div>
+              <div class="flex justify-between"><span class="text-neutral-500">Personas</span><span class="text-white font-medium" x-text="form.numPersonas"></span></div>
+              <div x-show="form.alergias" class="flex justify-between"><span class="text-neutral-500">Alergias</span><span class="text-white font-medium" x-text="form.alergias"></span></div>
+              <div x-show="form.notas" class="flex justify-between"><span class="text-neutral-500">Notas</span><span class="text-white font-medium text-right max-w-[200px]" x-text="form.notas"></span></div>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+            <button @click="currentView = 'landing'; resetForm()"
+                    class="flex-1 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 py-3.5 rounded-xl text-sm font-medium transition-all">
+              Volver al inicio
+            </button>
+            <button @click="currentView = 'reservation'; resetForm()"
+                    class="flex-1 bg-gold-500 hover:bg-gold-400 text-white py-3.5 rounded-xl text-sm font-semibold transition-all">
+              Nueva reserva
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Toast -->
+      <div x-show="errorMessage" x-transition
+           class="fixed bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 bg-red-500/10 border border-red-500/30 text-red-300 px-6 py-4 rounded-xl shadow-2xl z-50 flex items-start gap-3">
+        <svg class="w-5 h-5 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div>
+          <p class="font-medium text-sm" x-text="errorMessage"></p>
+          <button @click="errorMessage = ''" class="text-xs text-red-400 hover:text-red-300 mt-1">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================================================ -->
+  <!-- FOOTER -->
+  <!-- ============================================================ -->
+  <footer class="border-t border-neutral-950 py-10 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center">
+        <img src="assets/logo-trans.png" alt="Terracota Rooftop" class="h-7 w-auto opacity-50" />
+      </div>
+      <p class="text-neutral-700 text-xs">&copy; 2026 Terracota Rooftop. Todos los derechos reservados.</p>
+      <div class="flex gap-5">
+        <a href="https://www.instagram.com/terracota_rooftop.cue/" target="_blank" rel="noopener" class="text-neutral-700 hover:text-gold-400 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+        </a>
+        <a href="#" class="text-neutral-700 hover:text-gold-400 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+        <a href="#" class="text-neutral-700 hover:text-gold-400 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
